@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Penyelamatan Satwa: Matematika Ceria</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Playful Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            background-color: #f0fdf4; /* Light pastel green */
+            user-select: none;
+        }
+        .bounce-hover:hover {
+            transform: scale(1.05) translateY(-4px);
+        }
+        .pop-animation {
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .wiggle {
+            animation: wiggle 0.5s ease-in-out infinite alternate;
+        }
+        @keyframes wiggle {
+            0% { transform: rotate(-3deg); }
+            100% { transform: rotate(3deg); }
+        }
+        .sparkle-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        .sparkle-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: rotate(45deg);
+            transition: 0.5s;
+        }
+        .sparkle-btn:hover::after {
+            left: 120%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden relative">
+
+    <!-- Canvas Overlay for celebration effects -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+    <!-- Header Game -->
+    <header class="bg-white/80 backdrop-blur-md border-b-4 border-yellow-400 p-4 shadow-md sticky top-0 z-30 transition-all">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showScreen('home-screen')">
+                <span class="text-3xl md:text-4xl wiggle">🎒</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-emerald-500 to-teal-600 bg-clip-text text-transparent">Penyelamat Satwa</h1>
+                    <p class="text-xs text-gray-500 font-semibold tracking-wide uppercase">Petualangan Matematika</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 md:gap-4">
+                <!-- Stars Counter -->
+                <div class="bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
+                    <span class="text-lg md:text-xl">⭐</span>
+                    <span id="stars-count" class="font-bold text-amber-700 text-sm md:text-base">0</span>
+                </div>
+
+                <!-- Animal Collection Button -->
+                <button onclick="showSanctuary()" class="bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 text-pink-700 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all text-xs md:text-sm font-bold bounce-hover">
+                    <span>🐾 Taman Satwa</span>
+                    <span id="animal-badge" class="bg-pink-500 text-white rounded-full text-[10px] w-5 h-5 flex items-center justify-center font-bold">0</span>
+                </button>
+
+                <!-- Sound Control Button -->
+                <button id="sound-btn" onclick="toggleSound()" class="bg-teal-100 hover:bg-teal-200 border-2 border-teal-300 p-2 rounded-full shadow-sm text-lg leading-none transition-all">
+                    🔊
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Panel -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 flex flex-col justify-center items-center z-10">
+        
+        <!-- ================= HOME SCREEN ================= -->
+        <div id="home-screen" class="w-full max-w-lg bg-white rounded-3xl border-4 border-emerald-400 shadow-2xl p-6 md:p-8 pop-animation text-center">
+            <div class="mb-6">
+                <span class="text-7xl md:text-8xl block wiggle mb-4">🦁</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-emerald-600 leading-tight">Selamat Datang, Pahlawan Matematika!</h2>
+                <p class="text-gray-600 mt-2 text-sm md:text-base">Satwa-satwa lucu terjebak di pulau angka. Selesaikan penjumlahan matematika untuk menyelamatkan mereka!</p>
+            </div>
+
+            <!-- Choose Avatar -->
+            <div class="mb-6">
+                <p class="text-sm font-bold text-gray-500 mb-2 uppercase tracking-wider">Pilih Karaktermu:</p>
+                <div class="flex justify-center gap-4">
+                    <button onclick="selectAvatar('🧑‍🚀')" class="avatar-option p-3 rounded-2xl border-4 border-gray-200 text-3xl hover:border-emerald-400 transition-all bg-emerald-50" id="avatar-1">🧑‍🚀</button>
+                    <button onclick="selectAvatar('👧')" class="avatar-option p-3 rounded-2xl border-4 border-emerald-400 text-3xl hover:border-emerald-400 transition-all bg-emerald-50" id="avatar-2">👧</button>
+                    <button onclick="selectAvatar('👦')" class="avatar-option p-3 rounded-2xl border-4 border-gray-200 text-3xl hover:border-emerald-400 transition-all bg-emerald-50" id="avatar-3">👦</button>
+                    <button onclick="selectAvatar('🧙‍♂️')" class="avatar-option p-3 rounded-2xl border-4 border-gray-200 text-3xl hover:border-emerald-400 transition-all bg-emerald-50" id="avatar-4">🧙‍♂️</button>
+                </div>
+            </div>
+
+            <!-- Start Game Play Buttons -->
+            <div class="space-y-3">
+                <button onclick="startLevelSelection()" class="w-full sparkle-btn bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-500 hover:to-amber-600 text-amber-950 text-xl font-bold py-4 px-6 rounded-2xl border-b-4 border-amber-700 shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 transform active:scale-95">
+                    🎮 Mulai Petualangan!
+                </button>
+                <button onclick="showSanctuary()" class="w-full bg-pink-500 hover:bg-pink-600 text-white text-lg font-bold py-3.5 px-6 rounded-2xl border-b-4 border-pink-700 shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 transform active:scale-95">
+                    🐾 Kunjungi Taman Satwa Saya
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= LEVEL SELECTION SCREEN ================= -->
+        <div id="level-screen" class="w-full max-w-2xl bg-white rounded-3xl border-4 border-amber-400 shadow-2xl p-6 md:p-8 pop-animation hidden">
+            <div class="text-center mb-6">
+                <span class="text-5xl block mb-2">🗺️</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-amber-600">Pilih Pulau Matematika</h2>
+                <p class="text-gray-500 text-sm">Semakin tinggi pulaunya, semakin menantang jumlahannya!</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Level 1 Button -->
+                <button onclick="selectLevel(1)" class="flex items-center gap-4 p-4 bg-emerald-50 hover:bg-emerald-100 border-3 border-emerald-300 rounded-2xl shadow-sm text-left transition-all hover:-translate-y-1">
+                    <span class="text-4xl p-2 bg-emerald-200 rounded-xl">🍎</span>
+                    <div>
+                        <h4 class="font-bold text-emerald-800 text-lg">Level 1: Sangat Mudah</h4>
+                        <p class="text-xs text-emerald-600 font-medium">Penjumlahan angka 1 sampai 5. Ada bantuan gambar apel!</p>
+                    </div>
+                </button>
+
+                <!-- Level 2 Button -->
+                <button onclick="selectLevel(2)" class="flex items-center gap-4 p-4 bg-sky-50 hover:bg-sky-100 border-3 border-sky-300 rounded-2xl shadow-sm text-left transition-all hover:-translate-y-1">
+                    <span class="text-4xl p-2 bg-sky-200 rounded-xl">⭐️</span>
+                    <div>
+                        <h4 class="font-bold text-sky-800 text-lg">Level 2: Mudah</h4>
+                        <p class="text-xs text-sky-600 font-medium">Penjumlahan angka 1 sampai 10. Menghitung bintang ceria!</p>
+                    </div>
+                </button>
+
+                <!-- Level 3 Button -->
+                <button onclick="selectLevel(3)" class="flex items-center gap-4 p-4 bg-purple-50 hover:bg-purple-100 border-3 border-purple-300 rounded-2xl shadow-sm text-left transition-all hover:-translate-y-1">
+                    <span class="text-4xl p-2 bg-purple-200 rounded-xl">🎈</span>
+                    <div>
+                        <h4 class="font-bold text-purple-800 text-lg">Level 3: Sedang</h4>
+                        <p class="text-xs text-purple-600 font-medium">Penjumlahan angka 1 sampai 20. Tantangan balon terbang!</p>
+                    </div>
+                </button>
+
+                <!-- Level 4 Button -->
+                <button onclick="selectLevel(4)" class="flex items-center gap-4 p-4 bg-rose-50 hover:bg-rose-100 border-3 border-rose-300 rounded-2xl shadow-sm text-left transition-all hover:-translate-y-1">
+                    <span class="text-4xl p-2 bg-rose-200 rounded-xl">⚡</span>
+                    <div>
+                        <h4 class="font-bold text-rose-800 text-lg">Level 4: Tantangan Cerdas</h4>
+                        <p class="text-xs text-rose-600 font-medium">Penjumlahan kelipatan 10 dan puluhan menarik!</p>
+                    </div>
+                </button>
+            </div>
+
+            <button onclick="showScreen('home-screen')" class="mt-6 w-full py-3 bg-gray-100 text-gray-700 font-bold rounded-xl border-2 border-gray-300 hover:bg-gray-200 transition-all">
+                Kembali ke Menu Utama
+            </button>
+        </div>
+
+        <!-- ================= PLAY GAME SCREEN ================= -->
+        <div id="game-screen" class="w-full max-w-2xl bg-white rounded-3xl border-4 border-sky-400 shadow-2xl p-6 md:p-8 pop-animation hidden">
+            <!-- Progress Info & Score Status -->
+            <div class="flex items-center justify-between mb-4 bg-sky-50 p-3 rounded-2xl border-2 border-sky-100">
+                <div class="flex items-center gap-2">
+                    <span id="player-avatar-badge" class="text-2xl">👧</span>
+                    <div>
+                        <p class="text-xs text-sky-600 font-bold uppercase tracking-wider">Level Aktif</p>
+                        <h3 id="game-level-title" class="text-sm font-extrabold text-sky-800">Level 1: Pulau Apel</h3>
+                    </div>
+                </div>
+                <!-- Mini Progress to Rescue -->
+                <div class="text-right">
+                    <p class="text-xs text-emerald-600 font-bold mb-1">Misi Penyelamatan Satwa</p>
+                    <div class="w-32 bg-gray-200 h-3.5 rounded-full overflow-hidden border border-gray-300 flex">
+                        <div id="rescue-progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span class="text-[10px] text-gray-400 font-semibold" id="rescue-progress-text">0/3 Soal Terjawab</span>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-yellow-50 border-3 border-yellow-300 rounded-3xl p-6 text-center mb-6 relative">
+                <!-- Math Formula display -->
+                <div class="flex justify-center items-center gap-4 text-5xl md:text-6xl font-extrabold text-amber-800 mb-6 select-none">
+                    <span id="math-num1" class="transition-all">3</span>
+                    <span class="text-yellow-500">+</span>
+                    <span id="math-num2" class="transition-all">2</span>
+                    <span class="text-yellow-500">=</span>
+                    <span class="text-sky-500 animate-pulse bg-sky-100 border-2 border-dashed border-sky-400 rounded-2xl px-4 py-1">?</span>
+                </div>
+
+                <!-- Interactive Counting Aid Workspace (Super friendly for kids) -->
+                <div class="bg-white/90 border-2 border-dashed border-amber-200 rounded-2xl p-4 min-h-[140px] flex flex-col justify-center items-center">
+                    <p class="text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">💡 Sentuh benda untuk membantumu menghitung!</p>
+                    
+                    <div class="flex flex-wrap items-center justify-center gap-6">
+                        <!-- Left Group Counters -->
+                        <div id="visual-group-1" class="flex flex-wrap justify-center gap-2 max-w-[200px]">
+                            <!-- Generated dynamically via JS -->
+                        </div>
+
+                        <!-- Plus Symbol -->
+                        <div class="text-3xl font-extrabold text-amber-400">+</div>
+
+                        <!-- Right Group Counters -->
+                        <div id="visual-group-2" class="flex flex-wrap justify-center gap-2 max-w-[200px]">
+                            <!-- Generated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Answer Options Layout -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button onclick="checkAnswer(this)" class="option-btn bg-white hover:bg-emerald-50 text-emerald-800 border-4 border-emerald-400 text-3xl md:text-4xl font-extrabold py-5 px-4 rounded-2xl shadow-md active:scale-95 transition-all bounce-hover relative">
+                    <span class="option-val">0</span>
+                </button>
+                <button onclick="checkAnswer(this)" class="option-btn bg-white hover:bg-rose-50 text-rose-800 border-4 border-rose-400 text-3xl md:text-4xl font-extrabold py-5 px-4 rounded-2xl shadow-md active:scale-95 transition-all bounce-hover relative">
+                    <span class="option-val">0</span>
+                </button>
+                <button onclick="checkAnswer(this)" class="option-btn bg-white hover:bg-amber-50 text-amber-800 border-4 border-amber-400 text-3xl md:text-4xl font-extrabold py-5 px-4 rounded-2xl shadow-md active:scale-95 transition-all bounce-hover relative">
+                    <span class="option-val">0</span>
+                </button>
+                <button onclick="checkAnswer(this)" class="option-btn bg-white hover:bg-purple-50 text-purple-800 border-4 border-purple-400 text-3xl md:text-4xl font-extrabold py-5 px-4 rounded-2xl shadow-md active:scale-95 transition-all bounce-hover relative">
+                    <span class="option-val">0</span>
+                </button>
+            </div>
+
+            <!-- Back/Skip Button -->
+            <div class="flex gap-4">
+                <button onclick="backToLevels()" class="flex-1 py-3 bg-gray-100 border-2 border-gray-300 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all flex items-center justify-center gap-2">
+                    ⬅️ Ganti Pulau (Level)
+                </button>
+                <button onclick="generateNextQuestion()" class="flex-1 py-3 bg-sky-100 border-2 border-sky-300 text-sky-700 font-bold rounded-xl hover:bg-sky-200 transition-all flex items-center justify-center gap-2">
+                    Skip Soal ➡️
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= SANCTUARY (TAMAN SATWA) SCREEN ================= -->
+        <div id="sanctuary-screen" class="w-full max-w-3xl bg-white rounded-3xl border-4 border-pink-400 shadow-2xl p-6 md:p-8 pop-animation hidden">
+            <div class="text-center mb-6">
+                <span class="text-6xl block mb-2 wiggle">🏡</span>
+                <h2 class="text-3xl font-extrabold text-pink-600">Taman Satwa Indahku</h2>
+                <p class="text-gray-500 text-sm">Ketuk hewan yang berhasil kamu selamatkan untuk menyapa mereka!</p>
+            </div>
+
+            <!-- Empty sanctuary prompt -->
+            <div id="empty-sanctuary" class="text-center py-10 bg-pink-50 rounded-2xl border-2 border-dashed border-pink-200 mb-6">
+                <span class="text-5xl block mb-3">🕸️</span>
+                <h4 class="font-bold text-pink-700">Taman Satwa Masih Kosong</h4>
+                <p class="text-xs text-pink-500 max-w-md mx-auto px-4 mt-1">Ayo mainkan game penjumlahan dan selamatkan satwa yang terperangkap! Kamu butuh 3 jawaban benar berturut-turut untuk menyelamatkan satu satwa.</p>
+            </div>
+
+            <!-- Grid Sanctuary Emojis -->
+            <div id="sanctuary-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4 mb-6">
+                <!-- Restored animals will appear here as beautiful bubble buttons -->
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="startLevelSelection()" class="flex-1 py-3.5 bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold rounded-xl shadow-md hover:from-emerald-500 hover:to-teal-600 transition-all text-center">
+                    🎮 Lanjut Selamatkan Satwa!
+                </button>
+                <button onclick="showScreen('home-screen')" class="flex-1 py-3.5 bg-gray-100 text-gray-700 font-bold border-2 border-gray-300 rounded-xl hover:bg-gray-200 transition-all text-center">
+                    Kembali ke Menu Utama
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Rescue Celebration Modal -->
+    <div id="rescue-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl border-4 border-yellow-400 shadow-2xl max-w-sm w-full p-6 text-center pop-animation relative">
+            <div class="absolute -top-16 left-1/2 -translate-x-1/2 text-7xl wiggle bg-white rounded-full p-3 shadow-xl border-4 border-yellow-400" id="rescued-animal-emoji">
+                🐼
+            </div>
+            
+            <div class="mt-10 mb-6">
+                <h3 class="text-2xl font-extrabold text-amber-700">Berhasil Diselamatkan!</h3>
+                <p class="text-sm text-gray-500 mt-1">Kerja bagus, kamu pahlawan sejati!</p>
+                
+                <div class="my-4 bg-yellow-50 border-2 border-yellow-200 p-3 rounded-xl inline-block">
+                    <p class="text-xs text-amber-600 font-bold">Satwa Baru:</p>
+                    <p class="text-lg font-bold text-gray-800" id="rescued-animal-name">Panda Menggemaskan</p>
+                </div>
+
+                <p class="text-xs text-gray-400">Hewan ini sekarang sudah aman dan bermain ceria di Taman Satwa kamu.</p>
+            </div>
+
+            <button onclick="closeRescueModal()" class="w-full py-3.5 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-amber-950 font-bold rounded-2xl shadow-lg border-b-4 border-amber-700 transform active:scale-95 transition-all">
+                Masukkan Ke Taman Satwa 🐾
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer credits -->
+    <footer class="bg-emerald-950 text-emerald-200 py-4 text-center text-xs mt-8 border-t-4 border-emerald-800">
+        <p class="font-bold">🐾 Petualangan Penyelamatan Satwa: Matematika Ceria &copy; 2026</p>
+        <p class="text-emerald-400 mt-1">Didesain khusus untuk pembelajaran penjumlahan interaktif anak-anak</p>
+    </footer>
+
+    <!-- Game JavaScript -->
+    <script>
+        // Game Core States
+        let score = 0;
+        let stars = 0;
+        let soundEnabled = true;
+        let selectedAvatar = '👧';
+        let activeLevel = 1;
+        
+        // Math states
+        let num1 = 0;
+        let num2 = 0;
+        let correctAnswer = 0;
+        let levelScoreProgress = 0; // Tracks questions right towards rescuing animal (need 3)
+        const targetToRescue = 3;
+
+        // Custom Sound System using Web Audio API
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        // List of Animals that can be rescued
+        const animalPool = [
+            { emoji: '🦁', name: 'Singa Pemberani' },
+            { emoji: '🐼', name: 'Panda Gembil' },
+            { emoji: '🐨', name: 'Koala Pemimpi' },
+            { emoji: '🦊', name: 'Rubah Cerdik' },
+            { emoji: '🦁', name: 'Singa Rimba' },
+            { emoji: '🐻', name: 'Beruang Cokelat' },
+            { emoji: '🐰', name: 'Kelinci Lincah' },
+            { emoji: '🐸', name: 'Katak Melompat' },
+            { emoji: '🐯', name: 'Harimau Gagah' },
+            { emoji: '🐱', name: 'Kucing Imut' },
+            { emoji: '🐶', name: 'Anjing Setia' },
+            { emoji: '🐵', name: 'Monyet Ceria' },
+            { emoji: '🦄', name: 'Unicorn Ajaib' },
+            { emoji: '🦖', name: 'Dino Sahabat' },
+            { emoji: '🐧', name: 'Penguin Riang' },
+            { emoji: '🐘', name: 'Gajah Ramah' }
+        ];
+
+        // Player unlocked animals (initially load empty or default one if wanted)
+        let unlockedAnimals = [];
+
+        // Visual aids sets based on level
+        const levelVisuals = {
+            1: ['🍎', '🍓', '🍊', '🍅'], // Fruits
+            2: ['⭐️', '✨', '☀️', '🌕'], // Shiny stars
+            3: ['🎈', '🧸', '🍭', '🧁'], // Toys & treats
+            4: ['⚡', '💎', '🍀', '🚀']  // Fancy things
+        };
+
+        // UI screens mappings
+        const screens = {
+            'home-screen': document.getElementById('home-screen'),
+            'level-screen': document.getElementById('level-screen'),
+            'game-screen': document.getElementById('game-screen'),
+            'sanctuary-screen': document.getElementById('sanctuary-screen')
+        };
+
+        // Web Audio Synthesizer helper functions
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+        }
+
+        function playSynthSound(freqs, duration = 0.1, type = 'sine') {
+            if (!soundEnabled) return;
+            initAudio();
+            
+            const now = audioCtx.currentTime;
+            
+            freqs.forEach((freq, index) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now + (index * 0.08));
+                
+                gain.gain.setValueAtTime(0.15, now + (index * 0.08));
+                gain.gain.exponentialRampToValueAtTime(0.01, now + (index * 0.08) + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(now + (index * 0.08));
+                osc.stop(now + (index * 0.08) + duration);
+            });
+        }
+
+        function playCorrectSound() {
+            // Ascending cheerful chords
+            playSynthSound([261.63, 329.63, 392.00, 523.25], 0.35, 'triangle');
+        }
+
+        function playIncorrectSound() {
+            // Buzzy descending fail sound
+            playSynthSound([180, 150, 120], 0.4, 'sawtooth');
+        }
+
+        function playLevelUpSound() {
+            // High-pitched winning fanfare
+            playSynthSound([523.25, 659.25, 783.99, 1046.5], 0.6, 'triangle');
+        }
+
+        function playPopSound() {
+            // Simple short bubble pop
+            playSynthSound([440], 0.08, 'sine');
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const soundBtn = document.getElementById('sound-btn');
+            if (soundEnabled) {
+                soundBtn.textContent = '🔊';
+                soundBtn.classList.remove('bg-rose-100', 'border-rose-300');
+                soundBtn.classList.add('bg-teal-100', 'border-teal-300');
+            } else {
+                soundBtn.textContent = '🔇';
+                soundBtn.classList.remove('bg-teal-100', 'border-teal-300');
+                soundBtn.classList.add('bg-rose-100', 'border-rose-300');
+            }
+        }
+
+        // Navigate between sections smoothly
+        function showScreen(screenId) {
+            playPopSound();
+            Object.keys(screens).forEach(key => {
+                if (key === screenId) {
+                    screens[key].classList.remove('hidden');
+                } else {
+                    screens[key].classList.add('hidden');
+                }
+            });
+        }
+
+        function selectAvatar(avatar) {
+            selectedAvatar = avatar;
+            document.querySelectorAll('.avatar-option').forEach(btn => {
+                btn.classList.remove('border-emerald-400');
+                btn.classList.add('border-gray-200');
+            });
+            
+            // Highlight selected avatar
+            if (avatar === '🧑‍🚀') document.getElementById('avatar-1').classList.replace('border-gray-200', 'border-emerald-400');
+            if (avatar === '👧') document.getElementById('avatar-2').classList.replace('border-gray-200', 'border-emerald-400');
+            if (avatar === '👦') document.getElementById('avatar-3').classList.replace('border-gray-200', 'border-emerald-400');
+            if (avatar === '🧙‍♂️') document.getElementById('avatar-4').classList.replace('border-gray-200', 'border-emerald-400');
+            
+            // Set layout badge avatar
+            document.getElementById('player-avatar-badge').textContent = avatar;
+            playPopSound();
+        }
+
+        function startLevelSelection() {
+            showScreen('level-screen');
+        }
+
+        function backToLevels() {
+            showScreen('level-screen');
+        }
+
+        // Initiate active level session
+        function selectLevel(levelNum) {
+            activeLevel = levelNum;
+            levelScoreProgress = 0;
+            updateRescueProgressBar();
+            
+            // Set title dynamic label
+            const titleEl = document.getElementById('game-level-title');
+            if (levelNum === 1) titleEl.textContent = "Level 1: Pulau Apel (Penjumlahan 1-5)";
+            if (levelNum === 2) titleEl.textContent = "Level 2: Pulau Bintang (Penjumlahan 1-10)";
+            if (levelNum === 3) titleEl.textContent = "Level 3: Pulau Balon (Penjumlahan 1-20)";
+            if (levelNum === 4) titleEl.textContent = "Level 4: Pulau Cerdas (Tantangan Cerdas)";
+            
+            showScreen('game-screen');
+            generateNextQuestion();
+        }
+
+        // Core Mathematics Generator
+        function generateNextQuestion() {
+            const visualContainer1 = document.getElementById('visual-group-1');
+            const visualContainer2 = document.getElementById('visual-group-2');
+            
+            // Reset workspace elements
+            visualContainer1.innerHTML = '';
+            visualContainer2.innerHTML = '';
+
+            // Generate numbers according to level rules
+            if (activeLevel === 1) {
+                // Sum <= 5
+                num1 = Math.floor(Math.random() * 3) + 1; // 1 to 3
+                num2 = Math.floor(Math.random() * (5 - num1)) + 1; // 1 to remaining diff
+            } else if (activeLevel === 2) {
+                // Sum <= 10
+                num1 = Math.floor(Math.random() * 6) + 1; // 1 to 6
+                num2 = Math.floor(Math.random() * (10 - num1)) + 1; // Ensure sum up to 10
+            } else if (activeLevel === 3) {
+                // Sum <= 20
+                num1 = Math.floor(Math.random() * 10) + 2; 
+                num2 = Math.floor(Math.random() * 10) + 1;
+            } else {
+                // Level 4: Tens Addition / Larger math challenges
+                const options = [
+                    {n1: 10, n2: 20}, {n1: 20, n2: 30}, {n1: 40, n2: 10}, 
+                    {n1: 15, n2: 15}, {n1: 12, n2: 8}, {n1: 30, n2: 30},
+                    {n1: 25, n2: 15}, {n1: 10, n2: 50}, {n1: 35, n2: 15}
+                ];
+                const choice = options[Math.floor(Math.random() * options.length)];
+                num1 = choice.n1;
+                num2 = choice.n2;
+            }
+
+            correctAnswer = num1 + num2;
+
+            // Update label numbers
+            document.getElementById('math-num1').textContent = num1;
+            document.getElementById('math-num2').textContent = num2;
+
+            // Generate Visual Counters elements
+            const visualAssets = levelVisuals[activeLevel];
+            const chosenVisual = visualAssets[Math.floor(Math.random() * visualAssets.length)];
+
+            // Fill left group
+            for (let i = 0; i < num1; i++) {
+                const item = createCounterItem(chosenVisual);
+                visualContainer1.appendChild(item);
+            }
+
+            // Fill right group
+            for (let i = 0; i < num2; i++) {
+                const item = createCounterItem(chosenVisual);
+                visualContainer2.appendChild(item);
+            }
+
+            // Generate unique options choices
+            let answers = [correctAnswer];
+            while (answers.length < 4) {
+                let offset = Math.floor(Math.random() * 7) - 3; // Offset -3 to +3
+                let fakeAns = correctAnswer + offset;
+                
+                // Keep fake option positive & different
+                if (fakeAns > 0 && !answers.includes(fakeAns)) {
+                    answers.push(fakeAns);
+                }
+            }
+
+            // Shuffle Answers
+            answers.sort(() => Math.random() - 0.5);
+
+            // Populate choice buttons
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach((btn, idx) => {
+                const valSpan = btn.querySelector('.option-val');
+                valSpan.textContent = answers[idx];
+                
+                // Clear any previous color feedback styles
+                btn.className = btn.className.replace(/bg-red-\d+|border-red-\d+|text-red-\d+/g, '');
+                btn.className = btn.className.replace(/bg-emerald-\d+|border-emerald-\d+|text-emerald-\d+/g, '');
+                
+                // Ensure default layout border colors
+                const colors = ['border-emerald-400', 'border-rose-400', 'border-amber-400', 'border-purple-400'];
+                btn.classList.add(colors[idx % colors.length]);
+                btn.classList.add('bg-white');
+                btn.disabled = false;
+            });
+        }
+
+        // Create bubbly, interactable counting aid element
+        function createCounterItem(emojiSymbol) {
+            const btn = document.createElement('button');
+            btn.className = "text-3xl p-1 bg-amber-50 rounded-xl hover:scale-125 transition-all transform duration-150 border-2 border-transparent active:border-amber-300 shadow-sm relative";
+            btn.innerHTML = `<span>${emojiSymbol}</span>`;
+            
+            // Badge counter bubble when clicked to assist child in counting sequentially
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                playPopSound();
+                
+                // Toggle clicked indicator
+                if (btn.classList.contains('bg-green-100')) {
+                    btn.classList.replace('bg-green-100', 'bg-amber-50');
+                    btn.classList.replace('border-green-400', 'border-transparent');
+                } else {
+                    btn.classList.replace('bg-amber-50', 'bg-green-100');
+                    btn.classList.add('border-green-400');
+                }
+            });
+            return btn;
+        }
+
+        // Grade the user's selected answer choice
+        function checkAnswer(clickedBtn) {
+            const chosenVal = parseInt(clickedBtn.querySelector('.option-val').textContent);
+            
+            // Disable all option buttons to prevent multiple clicks
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+
+            if (chosenVal === correctAnswer) {
+                // Correct path
+                playCorrectSound();
+                triggerConfetti(25);
+                clickedBtn.classList.remove('bg-white');
+                clickedBtn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                
+                // Increase points
+                stars += 10;
+                document.getElementById('stars-count').textContent = stars;
+                
+                // Progress to animal rescue
+                levelScoreProgress++;
+                updateRescueProgressBar();
+
+                setTimeout(() => {
+                    if (levelScoreProgress >= targetToRescue) {
+                        // Level complete: Trigger rescue celebration event
+                        triggerRescue();
+                    } else {
+                        // Next math question
+                        generateNextQuestion();
+                    }
+                }, 1200);
+
+            } else {
+                // Wrong path
+                playIncorrectSound();
+                clickedBtn.classList.remove('bg-white');
+                clickedBtn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-800');
+                
+                // Little buzz effect on math workspace
+                const mathWorkspace = document.getElementById('math-num1').parentElement;
+                mathWorkspace.classList.add('animate-bounce');
+                setTimeout(() => mathWorkspace.classList.remove('animate-bounce'), 800);
+
+                // Reset consecutive progression points on incorrect to challenge safely
+                levelScoreProgress = Math.max(0, levelScoreProgress - 1);
+                updateRescueProgressBar();
+
+                // Re-enable options so child can try again
+                setTimeout(() => {
+                    document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = false);
+                    clickedBtn.classList.remove('bg-rose-100', 'border-rose-500', 'text-rose-800');
+                    clickedBtn.classList.add('bg-white');
+                }, 1500);
+            }
+        }
+
+        // Updating progress bar HUD visually
+        function updateRescueProgressBar() {
+            const pct = (levelScoreProgress / targetToRescue) * 100;
+            document.getElementById('rescue-progress-bar').style.width = `${pct}%`;
+            document.getElementById('rescue-progress-text').textContent = `${levelScoreProgress}/${targetToRescue} Soal Terjawab`;
+        }
+
+        // Unlock an animal and open modal
+        function triggerRescue() {
+            // Select a random adorable animal
+            const randomAnimal = animalPool[Math.floor(Math.random() * animalPool.length)];
+            
+            // Setup celebration modal fields
+            document.getElementById('rescued-animal-emoji').textContent = randomAnimal.emoji;
+            document.getElementById('rescued-animal-name').textContent = randomAnimal.name;
+            
+            // Add to unlocked registry
+            unlockedAnimals.push(randomAnimal);
+            document.getElementById('animal-badge').textContent = unlockedAnimals.length;
+            
+            // Play heroic celebration sound and trigger massive confetti rain
+            playLevelUpSound();
+            triggerConfetti(120);
+
+            // Open Modal
+            setTimeout(() => {
+                document.getElementById('rescue-modal').classList.remove('hidden');
+            }, 500);
+        }
+
+        function closeRescueModal() {
+            document.getElementById('rescue-modal').classList.add('hidden');
+            // Reset progression metrics
+            levelScoreProgress = 0;
+            updateRescueProgressBar();
+            // Go to Sanctuary screen to show collection
+            showSanctuary();
+        }
+
+        // Display unlocked cute collection animals
+        function showSanctuary() {
+            showScreen('sanctuary-screen');
+            const grid = document.getElementById('sanctuary-grid');
+            const emptyPrompt = document.getElementById('empty-sanctuary');
+
+            grid.innerHTML = '';
+
+            if (unlockedAnimals.length === 0) {
+                emptyPrompt.classList.remove('hidden');
+            } else {
+                emptyPrompt.classList.add('hidden');
+                
+                unlockedAnimals.forEach((animal, index) => {
+                    const bubble = document.createElement('button');
+                    bubble.className = "flex flex-col items-center justify-center p-4 bg-gradient-to-br from-pink-50 to-pink-100 hover:from-pink-100 hover:to-pink-200 border-3 border-pink-300 rounded-3xl shadow-sm hover:scale-110 active:scale-95 transition-all pop-animation";
+                    
+                    bubble.innerHTML = `
+                        <span class="text-4xl mb-1 block wiggle">${animal.emoji}</span>
+                        <span class="text-[10px] text-pink-700 font-bold text-center leading-tight truncate w-full">${animal.name}</span>
+                    `;
+                    
+                    // Add interactive greeting play sound when clicked
+                    bubble.addEventListener('click', () => {
+                        playPopSound();
+                        
+                        // Give fun bouncing feedback CSS animation to animal bubble
+                        bubble.classList.add('animate-bounce');
+                        setTimeout(() => bubble.classList.remove('animate-bounce'), 1000);
+                    });
+
+                    grid.appendChild(bubble);
+                });
+            }
+        }
+
+        // Simple and robust customized Confetti particle generator engine
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 8 + 6;
+                this.speedX = Math.random() * 8 - 4;
+                this.speedY = Math.random() * -10 - 5;
+                this.color = `hsl(${Math.random() * 360}, 100%, 65%)`;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 10 - 5;
+                this.gravity = 0.35;
+            }
+
+            update() {
+                this.speedY += this.gravity;
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotationSpeed;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        function triggerConfetti(count) {
+            const startX = window.innerWidth / 2;
+            const startY = window.innerHeight + 20;
+
+            for (let i = 0; i < count; i++) {
+                // Spawn from bottom middle spraying upwards, or random spots
+                if (count > 50) {
+                    // Massive explosion spread
+                    particles.push(new Particle(Math.random() * window.innerWidth, Math.random() * (window.innerHeight/2)));
+                } else {
+                    // Single bubble success pop right inside math panel center coordinates
+                    particles.push(new Particle(window.innerWidth / 2 + (Math.random()*200-100), window.innerHeight / 2));
+                }
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Remove out of bounds particles
+                if (particles[i].y > canvas.height + 20) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+
+        // Start animation loop on window fully loaded
+        window.onload = function() {
+            // Trigger default setup configurations
+            selectAvatar('👧');
+            animateConfetti();
+        };
+    </script>
+</body>
+</html>
